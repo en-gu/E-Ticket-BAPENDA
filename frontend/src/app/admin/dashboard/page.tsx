@@ -321,7 +321,7 @@ export default function AdminDashboardPage() {
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: 'tiket', label: 'Data Tiket', icon: <FileText className="w-4 h-4" /> },
     { id: 'layanan', label: 'Jenis Layanan', icon: <Settings className="w-4 h-4" /> },
-    { id: 'sesi', label: 'Sesi & Kuota', icon: <Users className="w-4 h-4" /> },
+    { id: 'sesi', label: 'Sesi', icon: <Users className="w-4 h-4" /> },
     { id: 'laporan', label: 'Laporan', icon: <BarChart3 className="w-4 h-4" /> },
   ];
 
@@ -624,7 +624,7 @@ export default function AdminDashboardPage() {
               {tab === 'sesi' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-bold text-gray-800">Sesi Waktu & Kuota</h2>
+                    <h2 className="font-bold text-gray-800">Sesi</h2>
                     <button
                       onClick={() => openSessionModal()}
                       className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-all"
