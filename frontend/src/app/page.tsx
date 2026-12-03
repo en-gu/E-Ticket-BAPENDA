@@ -103,7 +103,7 @@ export default function HomePage() {
               <StepCard
                 number="3"
                 label="LANGKAH 3"
-                title="Dapatkan QR Tiket"
+                title="Dapatkan Kode Tiket"
                 desc="Simpan tiket di HP atau tunjukkan saat tiba di kantor Bapenda."
                 icon={<QrCode className="w-7 h-7 text-blue-500" />}
                 color="blue"
