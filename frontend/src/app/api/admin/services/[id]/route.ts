@@ -26,11 +26,22 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 export async function DELETE(_req: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
-    // Soft delete: set is_active = false to preserve data integrity
-    const { error } = await supabaseAdmin.from('services').update({ is_active: false }).eq('id', id);
-    if (error) throw error;
-    return NextResponse.json({ success: true, message: 'Layanan berhasil dinonaktifkan' });
+    const { error } = await supabaseAdmin.from('services').delete().eq('id', id);
+    if (error) {
+      if (error.code === '23503') {
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Layanan tidak dapat dihapus karena masih digunakan pada data tiket. Anda dapat menonaktifkannya melalui menu Edit.',
+          },
+          { status: 409 }
+        );
+      }
+      throw error;
+    }
+    return NextResponse.json({ success: true, message: 'Layanan berhasil dihapus' });
   } catch (err) {
-    return NextResponse.json({ success: false, message: 'Gagal menonaktifkan layanan' }, { status: 500 });
+    console.error('Delete service error:', err);
+    return NextResponse.json({ success: false, message: 'Gagal menghapus layanan' }, { status: 500 });
   }
 }

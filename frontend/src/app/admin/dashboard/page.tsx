@@ -246,8 +246,8 @@ export default function AdminDashboardPage() {
       isOpen: true,
       id,
       type: 'service',
-      title: 'Nonaktifkan Layanan',
-      message: 'Apakah Anda yakin ingin menonaktifkan layanan ini? Layanan tidak akan tersedia lagi untuk pendaftaran baru.'
+      title: 'Hapus Layanan Permanen',
+      message: 'Apakah Anda yakin ingin menghapus layanan ini secara permanen? Layanan ini akan hilang dari sistem.'
     });
   };
 
@@ -304,14 +304,15 @@ export default function AdminDashboardPage() {
     try {
       const endpoint = deleteConfirm.type === 'session' ? `/api/admin/sessions/${deleteConfirm.id}` : `/api/admin/services/${deleteConfirm.id}`;
       const res = await fetch(endpoint, { method: 'DELETE' });
-      if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success !== false) {
         await fetchAll();
         setDeleteConfirm(null);
       } else {
-        throw new Error('Gagal memproses permintaan');
+        throw new Error(data?.message || 'Gagal memproses permintaan');
       }
     } catch (err) {
-      alert(deleteConfirm.type === 'session' ? 'Gagal menghapus sesi' : 'Gagal menonaktifkan layanan');
+      alert(err instanceof Error ? err.message : (deleteConfirm.type === 'session' ? 'Gagal menghapus sesi' : 'Gagal menghapus layanan'));
     } finally {
       setSaving(false);
     }
@@ -584,11 +585,9 @@ export default function AdminDashboardPage() {
                           <button onClick={() => openServiceModal(svc)} className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          {svc.is_active && (
-                            <button onClick={() => handleDeleteService(svc.id)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50">
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          )}
+                          <button onClick={() => handleDeleteService(svc.id)} className="p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
                         </div>
                       </div>
                     ))}
