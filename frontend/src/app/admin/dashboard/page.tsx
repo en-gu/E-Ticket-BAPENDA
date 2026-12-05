@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import LogoutConfirmModal from '@/components/LogoutConfirmModal';
 
 type Tab = 'tiket' | 'layanan' | 'sesi' | 'laporan';
 
@@ -74,6 +75,8 @@ export default function AdminDashboardPage() {
   const [saveError, setSaveError] = useState('');
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<{ isOpen: boolean; id: string; type: 'session' | 'service'; title: string; message: string } | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchAll = useCallback(async () => {
@@ -156,8 +159,13 @@ export default function AdminDashboardPage() {
   };
 
   const handleLogout = async () => {
-    await fetch('/api/auth/login', { method: 'DELETE' });
-    router.push('/petugas/login');
+    setLoggingOut(true);
+    try {
+      await fetch('/api/auth/login', { method: 'DELETE' });
+      router.push('/petugas/login');
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   // ── Tiket Handlers ──
@@ -394,13 +402,18 @@ export default function AdminDashboardPage() {
           </div>
           
           <div className="flex items-center gap-2 sm:gap-3">
-            <button onClick={fetchAll} className="p-2 sm:px-3 sm:py-2 flex items-center gap-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-blue-600 transition-colors text-sm font-semibold" title="Refresh Data">
+            <button
+              onClick={fetchAll}
+              className="p-2 sm:px-3 sm:py-2 flex items-center gap-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-blue-600 transition-colors text-sm font-semibold"
+              title="Refresh Data"
+            >
               <RefreshCw className="w-4 h-4" />
               <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
-              onClick={handleLogout}
+              onClick={() => setShowLogoutConfirm(true)}
               className="flex items-center gap-2 p-2 sm:px-4 sm:py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 border border-red-100 text-sm font-bold transition-colors"
+              title="Logout"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -961,6 +974,14 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+
+      {/* ── Modal Konfirmasi Logout ── */}
+      <LogoutConfirmModal
+        isOpen={showLogoutConfirm}
+        loading={loggingOut}
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={handleLogout}
+      />
 
     </div>
   );

@@ -9,6 +9,7 @@ import {
   TicketCheck, AlertCircle, Search, PhoneCall, ChevronRight, FileText, ChevronLeft, Copy, Check
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import LogoutConfirmModal from '@/components/LogoutConfirmModal';
 
 type ScanResult = {
   type: 'success' | 'error' | 'expired' | 'used' | 'notyet';
@@ -35,6 +36,8 @@ export default function PetugasDashboardPage() {
 
   const [detailTicket, setDetailTicket] = useState<Ticket | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleCopy = (code: string) => {
     navigator.clipboard.writeText(code);
@@ -83,8 +86,13 @@ export default function PetugasDashboardPage() {
   // ─── Handlers ─────────────────────────────────────────────────────────────
 
   const handleLogout = async () => {
-    await fetch('/api/auth/login', { method: 'DELETE' });
-    router.push('/petugas/login');
+    setLoggingOut(true);
+    try {
+      await fetch('/api/auth/login', { method: 'DELETE' });
+      router.push('/petugas/login');
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const handleUpdateStatus = async (bookingCode: string, status: string) => {
@@ -198,24 +206,26 @@ export default function PetugasDashboardPage() {
               <p className="text-xs text-gray-500">Bapenda Kab. Garut — {formatDateShort(today)}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => { setShowValidate(true); setScanResult(null); setTicketCode(''); }}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-sm font-medium transition-colors shadow-sm"
+              className="flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold transition-colors shadow-sm"
             >
               <TicketCheck className="w-4 h-4" />
               <span className="hidden sm:inline">Validasi Tiket</span>
             </button>
             <button
               onClick={fetchQueue}
-              className="p-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 transition-colors"
-              title="Refresh"
+              className="p-2 sm:px-3 sm:py-2 flex items-center gap-2 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-blue-600 transition-colors text-sm font-semibold"
+              title="Refresh Data"
             >
               <RefreshCw className="w-4 h-4" />
+              <span className="hidden sm:inline">Refresh</span>
             </button>
             <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-sm font-medium transition-colors"
+              onClick={() => setShowLogoutConfirm(true)}
+              className="flex items-center gap-2 p-2 sm:px-4 sm:py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 border border-red-100 text-sm font-bold transition-colors"
+              title="Logout"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -602,6 +612,14 @@ export default function PetugasDashboardPage() {
         </div>
       )}
 
+
+      {/* ── Modal Konfirmasi Logout ── */}
+      <LogoutConfirmModal
+        isOpen={showLogoutConfirm}
+        loading={loggingOut}
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={handleLogout}
+      />
 
       {/* Footer */}
       <div className="mt-auto text-center text-xs text-gray-400 py-6 space-y-1">
