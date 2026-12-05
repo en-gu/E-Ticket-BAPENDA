@@ -136,11 +136,6 @@ export default function HomePage() {
         <div className="text-center text-xs text-gray-400 pb-4 space-y-1">
           <p>© {new Date().getFullYear()} Badan Pendapatan Daerah Kabupaten Garut</p>
           <p>Jl. Otista No.278, Sukagalih, Kec. Tarogong Kidul, Kabupaten Garut, Jawa Barat 44151</p>
-          <div className="flex items-center justify-center mt-2">
-            <Link href="/petugas/login" className="text-gray-400 hover:text-blue-500 transition-colors">
-              Portal Petugas
-            </Link>
-          </div>
         </div>
       </div>
     </div>
