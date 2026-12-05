@@ -8,7 +8,6 @@ import {
   Loader2, Users, Clock, Monitor, BadgeCheck, User, Building2,
   TicketCheck, AlertCircle, Search, PhoneCall, ChevronRight, FileText, ChevronLeft, Copy, Check
 } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 type ScanResult = {
@@ -433,13 +432,6 @@ export default function PetugasDashboardPage() {
               )}
             </div>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="text-center">
-          <Link href="/" className="text-xs text-gray-400 hover:text-blue-500 transition-colors">
-            ← Kembali ke Portal Publik
-          </Link>
         </div>
       </div>
 
